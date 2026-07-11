@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cube Logic — 3D Rubik's Cube Solver</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap');
+
+    :root { --bg:#080b13; --panel:#111624; --line:rgba(255,255,255,.09); --ink:#edf1ff; --muted:#8e99b5; --lime:#b5f45c; --blue:#7ca6ff; --red:#ff6d7a; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; overflow:hidden; color:var(--ink); font-family:Outfit,system-ui,sans-serif; background:radial-gradient(circle at 70% 25%, #16234a 0, transparent 33%), radial-gradient(circle at 12% 90%, #1d2940 0, transparent 30%), var(--bg); }
+    #app { min-height:100vh; display:grid; grid-template-columns:330px minmax(0,1fr) 300px; }
+    .sidebar { padding:26px 22px; background:rgba(9,12,21,.73); border-right:1px solid var(--line); backdrop-filter:blur(18px); z-index:3; overflow:auto; }
+    .right { border-left:1px solid var(--line); border-right:0; }
+    .brand { display:flex; align-items:center; gap:11px; margin-bottom:35px; }
+    .mark { width:31px; height:31px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:2px; transform:rotate(30deg) skewY(-8deg); }
+    .mark i { display:block; background:var(--lime); border-radius:1px; } .mark i:nth-child(2n) { background:var(--blue); } .mark i:nth-child(3n) { background:#ffbd66; }
+    .brand b { font-size:18px; letter-spacing:-.6px; } .brand small { color:var(--muted); display:block; font:10px 'DM Mono'; letter-spacing:.14em; text-transform:uppercase; margin-top:1px; }
+    .eyebrow { font:10px 'DM Mono'; color:#96a4c6; letter-spacing:.14em; text-transform:uppercase; margin:0 0 10px; }
+    h1 { margin:0 0 10px; font-size:27px; letter-spacing:-1.1px; line-height:1.05; } .intro { color:var(--muted); font-size:13px; line-height:1.5; margin:0 0 25px; }
+    .section { border-top:1px solid var(--line); padding:21px 0; } .section:last-child{padding-bottom:8px;}
+    .section-title { display:flex; justify-content:space-between; align-items:center; margin:0 0 13px; font-size:13px; font-weight:600; } .hint { color:var(--muted); font:10px 'DM Mono'; }
+    button { color:var(--ink); border:1px solid var(--line); background:#1a2133; border-radius:9px; min-height:38px; padding:0 12px; font:500 12px Outfit; cursor:pointer; transition:transform .15s,background .15s,border-color .15s; } button:hover:not(:disabled) { transform:translateY(-1px); background:#28334d; border-color:rgba(181,244,92,.38); } button:disabled { opacity:.42; cursor:not-allowed; }
+    .primary { color:#102000; background:var(--lime); border-color:var(--lime); font-weight:700; } .primary:hover:not(:disabled) { background:#ccff7f; } .danger { color:#ffd9dd; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .actions .primary { grid-column:span 2; }
+    .moves { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; } .move { font-family:'DM Mono'; font-size:13px; background:#151c2b; } .move[data-move$="'"] { color:#aebdf0; }
+    .move-legend { display:grid; grid-template-columns:1fr 1fr; gap:7px 15px; margin-top:14px; color:var(--muted); font-size:10px; } .move-legend b { color:#cbd4ed; font:10px 'DM Mono'; }
+    .stage { position:relative; min-height:100vh; } #cube-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; } #cube-canvas:active { cursor:grabbing; }
+    .stage-header { position:absolute; z-index:2; top:26px; left:34px; right:34px; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; } .stage-header > * { pointer-events:auto; }
+    .status { padding:10px 13px; display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:99px; background:rgba(12,16,28,.62); backdrop-filter:blur(10px); font-size:12px; } .dot { width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime); } .dot.busy { background:#ffbf69; box-shadow:0 0 12px #ffbf69; } .dot.scrambled { background:var(--red); box-shadow:0 0 12px var(--red); }
+    .view-controls { display:flex; gap:7px; } .view-controls button { min-height:34px; background:rgba(12,16,28,.63); backdrop-filter:blur(10px); }
+    .floor-note { position:absolute; bottom:23px; left:50%; transform:translateX(-50%); color:rgba(225,233,255,.46); font:10px 'DM Mono'; letter-spacing:.08em; white-space:nowrap; pointer-events:none; }
+    .stat { padding:13px; border:1px solid var(--line); background:rgba(255,255,255,.025); border-radius:10px; } .stat strong { display:block; font:500 22px 'DM Mono'; letter-spacing:-1px; } .stat span { color:var(--muted); font-size:10px; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:17px; }
+    .algorithm { min-height:148px; max-height:250px; overflow:auto; padding:12px; background:#0b0f1b; border:1px solid var(--line); border-radius:10px; color:#aeb9d5; font:12px/1.8 'DM Mono'; word-spacing:4px; } .algorithm .current { color:var(--lime); background:rgba(181,244,92,.1); border-radius:3px; padding:2px 1px; } .algorithm .done { color:#66718d; }
+    .solver-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; } .solver-controls .primary { grid-column:span 2; }
+    .info { padding:12px; border-radius:10px; background:rgba(124,166,255,.07); border:1px solid rgba(124,166,255,.15); color:#a9b8df; font-size:11px; line-height:1.5; } .info b { color:#d8e3ff; }
+    .toast { position:absolute; z-index:10; left:50%; top:56%; transform:translate(-50%,-50%) translateY(10px); padding:10px 16px; border:1px solid rgba(181,244,92,.3); background:rgba(13,22,22,.9); color:#d9ff9c; border-radius:8px; font-size:12px; opacity:0; transition:.25s; pointer-events:none; } .toast.show { opacity:1; transform:translate(-50%,-50%); }
+    @media (max-width:900px) { body { overflow:auto; } #app { min-height:100vh; grid-template-columns:1fr; } .sidebar { border:0; border-bottom:1px solid var(--line); padding:18px; } .right { border-top:1px solid var(--line); border-left:0; } .stage { min-height:58vh; grid-row:1; } .sidebar:not(.right) { grid-row:2; } .right { grid-row:3; } .brand { margin-bottom:16px; } .section { padding:16px 0; } .section:first-of-type { border-top:0; } h1,.intro { display:none; } .moves { grid-template-columns:repeat(6,1fr); } .stage-header{top:15px;left:15px;right:15px;} }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="mark">${'<i></i>'.repeat(9)}</span><div><b>CUBE LOGIC</b><small>Three.js playground</small></div></div>
+      <p class="eyebrow">Interactive solver</p><h1>Find your way back.</h1><p class="intro">Scramble the cube, make your own moves, then use the recorded move history to retrace a clean solution.</p>
+      <section class="section"><div class="section-title"><span>Cube controls</span><span class="hint">RANDOM / RESET</span></div><div class="actions"><button id="scramble" class="primary">Scramble cube</button><button id="undo">Undo move</button><button id="reset" class="danger">Reset cube</button></div></section>
+      <section class="section"><div class="section-title"><span>Turn a face</span><span class="hint">CW / CCW</span></div><div class="moves" id="move-buttons"></div><div class="move-legend"><span><b>U</b> Up</span><span><b>R</b> Right</span><span><b>F</b> Front</span><span><b>D</b> Down</span><span><b>L</b> Left</span><span><b>B</b> Back</span></div></section>
+      <section class="section"><div class="info"><b>How this solver works.</b><br>Every turn is recorded. The solution is the exact inverse sequence, so it reliably solves any state made in this playground.</div></section>
+    </aside>
+    <section class="stage">
+      <canvas id="cube-canvas"></canvas>
+      <header class="stage-header"><div class="status"><i id="status-dot" class="dot"></i><span id="status-text">Solved</span></div><div class="view-controls"><button id="home-view" title="Reset camera">◉ View</button><button id="toggle-grid" title="Toggle ground grid">⌗ Grid</button></div></header>
+      <div class="floor-note">DRAG TO ORBIT · SCROLL TO ZOOM</div><div id="toast" class="toast"></div>
+    </section>
+    <aside class="sidebar right">
+      <p class="eyebrow">Solution route</p><h1>Retrace.</h1><p class="intro">The solver reverses the recorded history, one precise turn at a time.</p>
+      <div class="stats"><div class="stat"><strong id="move-count">0</strong><span>moves made</span></div><div class="stat"><strong id="solution-count">0</strong><span>moves to solve</span></div></div>
+      <section class="section"><div class="section-title"><span>Solution sequence</span><span id="progress" class="hint">READY</span></div><div id="algorithm" class="algorithm">Cube is already solved.</div><div class="solver-controls"><button id="solve" class="primary" disabled>Auto solve</button><button id="step" disabled>Next move</button><button id="cancel" disabled>Stop</button></div></section>
+      <section class="section"><div class="section-title"><span>Keyboard shortcuts</span></div><div class="move-legend"><span><b>U R F D L B</b> turn</span><span><b>Shift + key</b> inverse</span><span><b>Space</b> solve</span><span><b>Z</b> undo</span></div></section>
+    </aside>
+  </main>
+  <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.161.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.161.0/examples/jsm/"}}</script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const canvas = document.querySelector('#cube-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); renderer.shadowMap.enabled = true;
+    const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x080b13, 13, 25);
+    const camera = new THREE.PerspectiveCamera(38, canvas.clientWidth/canvas.clientHeight, .1, 100); camera.position.set(7.1, 6.2, 8.2);
+    const controls = new OrbitControls(camera, canvas); controls.target.set(0,0,0); controls.enableDamping=true; controls.dampingFactor=.07; controls.minDistance=5; controls.maxDistance=17;
+    const ambient = new THREE.HemisphereLight(0xb8c7ff, 0x101827, 2.2); scene.add(ambient);
+    const light = new THREE.DirectionalLight(0xffffff, 3.4); light.position.set(5,8,6); light.castShadow=true; light.shadow.mapSize.set(1024,1024); scene.add(light);
+    const rim = new THREE.PointLight(0x648cff, 14, 20); rim.position.set(-6,3,-5); scene.add(rim);
+    const grid = new THREE.GridHelper(24, 24, 0x253456, 0x18223a); grid.position.y=-2.35; grid.material.transparent=true; grid.material.opacity=.48; scene.add(grid);
+
+    const COLORS = { U:0xf5f7ef, D:0xffd33f, F:0x38c979, B:0x377cf6, R:0xf1545d, L:0xff8c35 };
+    const FACE = { U:{axis:'y',layer:1,sign:1}, D:{axis:'y',layer:-1,sign:-1}, R:{axis:'x',layer:1,sign:1}, L:{axis:'x',layer:-1,sign:-1}, F:{axis:'z',layer:1,sign:1}, B:{axis:'z',layer:-1,sign:-1} };
+    const cube = new THREE.Group(); scene.add(cube);
+    const cubies=[]; const spacing=1.48;
+    const coreMat = new THREE.MeshStandardMaterial({color:0x111318, roughness:.32, metalness:.06});
+    const stickerMat = Object.fromEntries(Object.entries(COLORS).map(([k,c])=>[k,new THREE.MeshStandardMaterial({color:c,roughness:.28,metalness:.04})]));
+    const boxGeo=new THREE.BoxGeometry(1.35,1.35,1.35); const stickerGeo=new THREE.PlaneGeometry(1.08,1.08);
+    function addSticker(piece, face) { const p=new THREE.Mesh(stickerGeo, stickerMat[face]); const d=.686; if(face==='U'){p.position.y=d;p.rotation.x=-Math.PI/2} if(face==='D'){p.position.y=-d;p.rotation.x=Math.PI/2} if(face==='R'){p.position.x=d;p.rotation.y=Math.PI/2} if(face==='L'){p.position.x=-d;p.rotation.y=-Math.PI/2} if(face==='F'){p.position.z=d} if(face==='B'){p.position.z=-d;p.rotation.y=Math.PI} p.castShadow=true; piece.add(p); }
+    for(let x=-1;x<=1;x++) for(let y=-1;y<=1;y++) for(let z=-1;z<=1;z++) { if(x===0&&y===0&&z===0) continue; const p=new THREE.Group(); p.position.set(x*spacing,y*spacing,z*spacing); const body=new THREE.Mesh(boxGeo,coreMat); body.castShadow=body.receiveShadow=true;p.add(body); if(y===1)addSticker(p,'U');if(y===-1)addSticker(p,'D');if(x===1)addSticker(p,'R');if(x===-1)addSticker(p,'L');if(z===1)addSticker(p,'F');if(z===-1)addSticker(p,'B');cube.add(p);cubies.push(p); }
+
+    let history=[], solution=[], solutionIndex=0, busy=false, solving=false, gridVisible=true;
+    const $=s=>document.querySelector(s), els={scramble:$('#scramble'),reset:$('#reset'),undo:$('#undo'),solve:$('#solve'),step:$('#step'),cancel:$('#cancel'),algo:$('#algorithm'),moves:$('#move-count'),solves:$('#solution-count'),progress:$('#progress'),status:$('#status-text'),dot:$('#status-dot'),toast:$('#toast')};
+    const moves=['U',"U'",'R',"R'",'F',"F'",'D',"D'",'L',"L'",'B',"B'"];
+    $('#move-buttons').innerHTML=moves.map(m=>`<button class="move" data-move="${m}">${m}</button>`).join('');
+    document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>turn(b.dataset.move)));
+    const inverse=m=>m.endsWith("'")?m[0]:m+"'";
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    function nearestLayer(p,axis){return Math.round(p.getWorldPosition(new THREE.Vector3())[axis]/spacing);}
+    async function turn(move,{record=true,duration=240}={}) { if(busy)return false; busy=true; updateUI(); const face=FACE[move[0]], dir=move.endsWith("'")?-1:1; const selected=cubies.filter(p=>nearestLayer(p,face.axis)===face.layer); const pivot=new THREE.Group(); cube.add(pivot); selected.forEach(p=>pivot.attach(p)); const start=performance.now(), amount=-face.sign*dir*Math.PI/2; await new Promise(resolve=>{function frame(t){const q=Math.min((t-start)/duration,1),e=1-Math.pow(1-q,3);pivot.rotation[face.axis]=amount*e;if(q<1)requestAnimationFrame(frame);else resolve()}requestAnimationFrame(frame)}); pivot.updateMatrixWorld(); selected.forEach(p=>cube.attach(p)); cube.remove(pivot); if(record) history.push(move); busy=false; updateUI(); return true; }
+    function generateSolution(){ solution=history.slice().reverse().map(inverse); solutionIndex=0; }
+    function updateUI(){ generateSolution(); const left=solution.length; els.moves.textContent=history.length; els.solves.textContent=left; const isSolved=history.length===0; els.status.textContent=busy?'Turning…':isSolved?'Solved':solving?'Solving…':'Scrambled'; els.dot.className='dot '+(busy||solving?'busy':isSolved?'':'scrambled'); els.solve.disabled=busy||isSolved; els.step.disabled=busy||isSolved; els.undo.disabled=busy||isSolved; els.cancel.disabled=!solving; els.progress.textContent=isSolved?'READY':`${left} MOVES`;
+      if(isSolved){els.algo.textContent='Cube is already solved.';return;} const seq=solution.map((m,i)=>`<span class="${i<solutionIndex?'done':i===solutionIndex?'current':''}">${m}</span>`).join(' '); els.algo.innerHTML=seq; }
+    async function performSolutionStep(){ if(!history.length||busy)return false; const m=inverse(history[history.length-1]); await turn(m,{record:false}); history.pop(); solutionIndex++; updateUI(); return true; }
+    function toast(message){els.toast.textContent=message;els.toast.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>els.toast.classList.remove('show'),1600)}
+    els.scramble.onclick=async()=>{if(busy||solving)return; const pool=moves; let prev=''; for(let i=0;i<20;i++){let m; do{m=pool[Math.floor(Math.random()*pool.length)]}while(m[0]===prev); await turn(m,{duration:105});prev=m[0]} toast('20-move scramble complete');};
+    els.reset.onclick=async()=>{if(busy||solving)return; while(history.length) await performSolutionStep(); toast('Cube reset');};
+    els.undo.onclick=performSolutionStep;
+    els.step.onclick=performSolutionStep;
+    els.solve.onclick=async()=>{if(solving||busy||!history.length)return;solving=true;updateUI();while(history.length&&solving)await performSolutionStep();solving=false;updateUI();if(!history.length)toast('Solved ✦');};
+    els.cancel.onclick=()=>{solving=false;updateUI()};
+    $('#home-view').onclick=()=>{camera.position.set(7.1,6.2,8.2);controls.target.set(0,0,0);controls.update()}; $('#toggle-grid').onclick=()=>{gridVisible=!gridVisible;grid.visible=gridVisible;};
+    addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return; const key=e.key.toUpperCase(); if('URFDLB'.includes(key)) turn(key+(e.shiftKey?"'":'')); if(key==='Z')performSolutionStep(); if(e.code==='Space'){e.preventDefault();els.solve.click()}});
+    function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize); resize();
+    function animate(){requestAnimationFrame(animate);controls.update();cube.rotation.y+=.00045;renderer.render(scene,camera)} animate(); updateUI();
+  </script>
+</body>
+</html>

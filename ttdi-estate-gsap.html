@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTDI Estates — Premium Living in Taman Tun Dr Ismail</title>
+<meta name="description" content="TTDI Estates — curated premium properties in Taman Tun Dr Ismail, Kuala Lumpur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root{
+    --bg: #f6f2ea;
+    --bg-warm: #efe8da;
+    --dark: #10160f;
+    --dark-2: #171f16;
+    --green: #24352a;
+    --gold: #b98a4c;
+    --gold-soft: #d9b989;
+    --text: #1b1f19;
+    --text-soft: #55584f;
+    --cream: #f9f6ef;
+    --radius: 2px;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; background:var(--bg); }
+  body{
+    font-family:'Inter', sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    overflow-x:hidden;
+    cursor:none;
+  }
+  ::selection{ background:var(--gold); color:#fff; }
+  h1,h2,h3,h4{ font-family:'Fraunces', serif; font-weight:500; letter-spacing:-0.01em; }
+  a{ color:inherit; text-decoration:none; }
+  img{ display:block; max-width:100%; }
+  .container{ width:min(1240px, 92%); margin:0 auto; }
+  .eyebrow{
+    font-size:0.72rem; letter-spacing:0.28em; text-transform:uppercase;
+    color:var(--gold); font-weight:600; display:flex; align-items:center; gap:12px;
+  }
+  .eyebrow::before{ content:''; width:32px; height:1px; background:var(--gold); display:inline-block; }
+
+  /* CURSOR */
+  .cursor{
+    position:fixed; top:0; left:0; width:14px; height:14px; border-radius:50%;
+    background:var(--gold); pointer-events:none; z-index:9999; mix-blend-mode:difference;
+    transform:translate(-50%,-50%);
+  }
+  .cursor.ring{
+    position:fixed; top:0; left:0; width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--gold); pointer-events:none; z-index:9998;
+    transform:translate(-50%,-50%); transition:width .3s ease, height .3s ease, opacity .3s ease;
+  }
+  .cursor.ring.grow{ width:80px; height:80px; opacity:0.6; }
+  @media (max-width:900px){ .cursor, .cursor.ring{ display:none; } body{ cursor:auto; } }
+
+  /* LOADER */
+  .loader{
+    position:fixed; inset:0; z-index:10000; background:var(--dark);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+  }
+  .loader-mark{ font-family:'Fraunces', serif; font-size:1.6rem; color:var(--cream); letter-spacing:0.08em; }
+  .loader-mark span{ color:var(--gold); }
+  .loader-bar{ width:220px; height:1px; background:rgba(255,255,255,0.15); position:relative; overflow:hidden; }
+  .loader-bar-fill{ position:absolute; left:0; top:0; height:100%; width:0%; background:var(--gold); }
+  .loader-pct{ font-size:0.7rem; letter-spacing:0.2em; color:rgba(255,255,255,0.5); }
+
+  /* NAV */
+  nav{
+    position:fixed; top:0; left:0; width:100%; z-index:500;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:26px 5%; transition:background .4s ease, padding .4s ease, box-shadow .4s ease;
+  }
+  nav.scrolled{ background:rgba(246,242,234,0.92); backdrop-filter:blur(10px); padding:16px 5%; box-shadow:0 6px 30px rgba(0,0,0,0.06); }
+  .logo{ font-family:'Fraunces', serif; font-size:1.25rem; letter-spacing:0.02em; color:var(--cream); transition:color .4s ease; }
+  nav.scrolled .logo{ color:var(--dark); }
+  .logo b{ color:var(--gold); font-weight:500; }
+  .nav-links{ display:flex; gap:38px; list-style:none; }
+  .nav-links a{
+    font-size:0.82rem; letter-spacing:0.05em; text-transform:uppercase; color:var(--cream);
+    position:relative; padding-bottom:4px; transition:color .4s ease;
+  }
+  nav.scrolled .nav-links a{ color:var(--text); }
+  .nav-links a::after{
+    content:''; position:absolute; left:0; bottom:0; width:0%; height:1px; background:var(--gold);
+    transition:width .35s ease;
+  }
+  .nav-links a:hover::after{ width:100%; }
+  .nav-cta{
+    border:1px solid var(--gold-soft); padding:10px 22px; font-size:0.78rem; letter-spacing:0.05em;
+    text-transform:uppercase; color:var(--cream); transition:all .4s ease;
+  }
+  nav.scrolled .nav-cta{ color:var(--text); border-color:var(--text); }
+  .nav-cta:hover{ background:var(--gold); border-color:var(--gold); color:#fff; }
+  .nav-toggle{ display:none; }
+  @media (max-width:900px){
+    .nav-links{ display:none; }
+    .nav-toggle{ display:block; color:var(--cream); }
+  }
+
+  /* HERO */
+  .hero{
+    position:relative; height:100svh; min-height:640px; display:flex; align-items:flex-end;
+    overflow:hidden; background:var(--dark);
+  }
+  .hero-bg{
+    position:absolute; inset:0; width:100%; height:100%; overflow:hidden;
+  }
+  .hero-bg img{
+    width:100%; height:100%; object-fit:cover; transform:scale(1.25);
+  }
+  .hero-bg::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(10,14,9,0.25) 0%, rgba(10,14,9,0.35) 55%, rgba(9,12,8,0.92) 100%);
+  }
+  .hero-content{ position:relative; z-index:2; padding:0 5% 90px; color:var(--cream); width:100%; }
+  .hero-content .eyebrow{ color:var(--gold-soft); margin-bottom:22px; opacity:0; }
+  .hero-title{ font-size:clamp(2.6rem, 7vw, 6rem); line-height:1.02; font-weight:400; max-width:14ch; }
+  .hero-title .word{ display:inline-block; overflow:hidden; vertical-align:top; }
+  .hero-title .word span{ display:inline-block; transform:translateY(110%); }
+  .hero-title em{ font-style:italic; color:var(--gold-soft); }
+  .hero-sub{
+    margin-top:26px; max-width:480px; font-size:1rem; line-height:1.7; color:rgba(249,246,239,0.78);
+    opacity:0; transform:translateY(20px);
+  }
+  .hero-actions{ display:flex; gap:18px; margin-top:40px; opacity:0; transform:translateY(20px); flex-wrap:wrap; }
+  .btn{
+    display:inline-flex; align-items:center; gap:10px; padding:16px 30px; font-size:0.8rem;
+    letter-spacing:0.08em; text-transform:uppercase; position:relative; overflow:hidden;
+  }
+  .btn-solid{ background:var(--gold); color:#fff; }
+  .btn-solid span{ position:relative; z-index:2; }
+  .btn-outline{ border:1px solid rgba(249,246,239,0.5); color:var(--cream); }
+  .btn-outline:hover{ border-color:var(--gold); color:var(--gold-soft); }
+  .hero-scroll{
+    position:absolute; right:5%; bottom:40px; z-index:2; color:var(--cream); display:flex;
+    flex-direction:column; align-items:center; gap:10px; font-size:0.68rem; letter-spacing:0.2em;
+    text-transform:uppercase; opacity:0;
+  }
+  .hero-scroll .line{ width:1px; height:50px; background:rgba(249,246,239,0.4); overflow:hidden; position:relative; }
+  .hero-scroll .line::after{
+    content:''; position:absolute; top:-100%; left:0; width:100%; height:100%; background:var(--gold);
+    animation:scrollLine 2.2s ease-in-out infinite;
+  }
+  @keyframes scrollLine{ 0%{top:-100%;} 50%{top:0;} 100%{top:100%;} }
+  .hero-stats{
+    position:absolute; left:5%; bottom:40px; z-index:2; display:flex; gap:48px; opacity:0;
+  }
+  .hero-stats div{ color:var(--cream); }
+  .hero-stats strong{ display:block; font-family:'Fraunces', serif; font-size:1.5rem; color:var(--gold-soft); }
+  .hero-stats span{ font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:rgba(249,246,239,0.6); }
+  @media (max-width:900px){ .hero-stats{ display:none; } }
+
+  /* MARQUEE */
+  .marquee{
+    background:var(--gold); color:#fff; padding:16px 0; overflow:hidden; white-space:nowrap;
+    position:relative; z-index:3;
+  }
+  .marquee-track{ display:inline-flex; }
+  .marquee-track span{
+    font-family:'Fraunces', serif; font-style:italic; font-size:1.15rem; padding:0 2.2rem; letter-spacing:0.02em;
+    display:inline-flex; align-items:center; gap:2.2rem;
+  }
+  .marquee-track span::after{ content:'✦'; font-style:normal; font-size:0.85rem; opacity:0.75; }
+
+  /* SECTION generic */
+  section{ position:relative; }
+  .section-pad{ padding:140px 0; }
+  .tag-row{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; margin-bottom:60px; }
+
+  /* ABOUT */
+  .about{ background:var(--bg); }
+  .about-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:70px; align-items:center; }
+  .about-media{ position:relative; aspect-ratio:4/5; overflow:hidden; }
+  .about-media img{ width:100%; height:100%; object-fit:cover; transform:scale(1.2); }
+  .reveal-panel{ position:absolute; inset:0; background:var(--dark); transform-origin:right; z-index:2; }
+  .about-media-badge{
+    position:absolute; bottom:24px; left:24px; background:var(--cream); padding:20px 26px; z-index:3;
+    max-width:220px;
+  }
+  .about-media-badge strong{ font-family:'Fraunces', serif; font-size:1.8rem; color:var(--gold); display:block; }
+  .about-media-badge span{ font-size:0.72rem; letter-spacing:0.05em; color:var(--text-soft); text-transform:uppercase; }
+  .about-copy h2{ font-size:clamp(2rem, 3.6vw, 3.1rem); line-height:1.15; margin-bottom:28px; }
+  .about-copy h2 em{ font-style:italic; color:var(--gold); }
+  .about-copy p{ font-size:1.02rem; line-height:1.85; color:var(--text-soft); max-width:520px; margin-bottom:18px; }
+  .about-list{ display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:36px; list-style:none; }
+  .about-list li{ display:flex; align-items:center; gap:12px; font-size:0.92rem; color:var(--text); }
+  .about-list li::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--gold); flex-shrink:0; }
+
+  /* STATS */
+  .stats{ position:relative; height:60vh; min-height:420px; overflow:hidden; display:flex; align-items:center; }
+  .stats-bg{ position:absolute; inset:-10% 0; z-index:0; }
+  .stats-bg img{ width:100%; height:120%; object-fit:cover; }
+  .stats::after{ content:''; position:absolute; inset:0; background:rgba(9,13,9,0.72); z-index:1; }
+  .stats-grid{ position:relative; z-index:2; display:grid; grid-template-columns:repeat(4,1fr); gap:20px; width:100%; }
+  .stat{ text-align:center; color:var(--cream); }
+  .stat-number{ font-family:'Fraunces', serif; font-size:clamp(2rem,4vw,3.4rem); color:var(--gold-soft); }
+  .stat-label{ font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:rgba(249,246,239,0.65); margin-top:8px; }
+  @media (max-width:800px){ .stats-grid{ grid-template-columns:repeat(2,1fr); row-gap:40px; } }
+
+  /* PROPERTIES - horizontal pin */
+  .horizontal-section{ background:var(--dark); }
+  .h-intro{ padding:120px 5% 60px; color:var(--cream); }
+  .h-intro .eyebrow{ color:var(--gold-soft); margin-bottom:20px; }
+  .h-intro h2{ font-size:clamp(2rem,4vw,3.2rem); max-width:14ch; }
+  .h-intro h2 em{ font-style:italic; color:var(--gold); }
+  .pin-wrap{ position:relative; overflow:hidden; height:100vh; }
+  .animation-wrap{ display:flex; height:100%; will-change:transform; }
+  .panel{
+    position:relative; flex-shrink:0; width:100vw; height:100%; display:flex; align-items:center;
+    padding:0 5%; overflow:hidden;
+  }
+  .panel-bg{ position:absolute; inset:0; }
+  .panel-bg img{ width:100%; height:100%; object-fit:cover; transition:transform 1.2s ease; }
+  .panel:hover .panel-bg img{ transform:scale(1.06); }
+  .panel-bg::after{ content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(8,11,7,0.88) 0%, rgba(8,11,7,0.35) 55%, rgba(8,11,7,0.15) 100%); }
+  .panel-content{ position:relative; z-index:2; color:var(--cream); max-width:480px; }
+  .panel-index{ font-family:'Fraunces', serif; font-size:0.85rem; color:var(--gold-soft); letter-spacing:0.1em; margin-bottom:14px; }
+  .panel-content h3{ font-size:clamp(1.8rem,3.4vw,2.8rem); margin-bottom:14px; }
+  .panel-loc{ font-size:0.8rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold-soft); margin-bottom:20px; }
+  .panel-content p{ font-size:0.95rem; line-height:1.75; color:rgba(249,246,239,0.75); margin-bottom:26px; }
+  .panel-specs{ display:flex; gap:28px; margin-bottom:30px; flex-wrap:wrap; }
+  .panel-specs div{ font-size:0.78rem; color:rgba(249,246,239,0.6); text-transform:uppercase; letter-spacing:0.05em; }
+  .panel-specs strong{ display:block; font-family:'Fraunces', serif; font-size:1.3rem; color:var(--cream); letter-spacing:0; text-transform:none; }
+  .panel-price{ font-family:'Fraunces', serif; font-size:1.6rem; color:var(--gold-soft); margin-bottom:26px; }
+  @media (max-width:700px){ .panel{ padding:0 6%; } .panel-content{ max-width:90%; } }
+
+  /* AMENITIES */
+  .amenities{ background:var(--bg-warm); }
+  .amen-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:rgba(0,0,0,0.08); }
+  .amen-card{
+    background:var(--bg-warm); padding:48px 32px; opacity:0; transform:translateY(30px);
+    transition:background .4s ease;
+  }
+  .amen-card:hover{ background:var(--cream); }
+  .amen-icon{ width:40px; height:40px; margin-bottom:26px; color:var(--gold); }
+  .amen-card h4{ font-size:1.15rem; margin-bottom:10px; }
+  .amen-card p{ font-size:0.88rem; color:var(--text-soft); line-height:1.65; }
+  @media (max-width:900px){ .amen-grid{ grid-template-columns:repeat(2,1fr); } }
+
+  /* GALLERY */
+  .gallery{ background:var(--bg); }
+  .gallery-grid{ display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:180px; gap:14px; }
+  .gallery-item{ overflow:hidden; opacity:0; transform:translateY(30px); position:relative; }
+  .gallery-item img{ width:100%; height:100%; object-fit:cover; transition:transform .8s cubic-bezier(.2,.8,.2,1); }
+  .gallery-item:hover img{ transform:scale(1.12); }
+  .gallery-item.g1{ grid-column:span 2; grid-row:span 2; }
+  .gallery-item.g4{ grid-column:span 2; }
+  .gallery-item.g6{ grid-row:span 2; }
+  @media (max-width:900px){
+    .gallery-grid{ grid-template-columns:repeat(2,1fr); }
+    .gallery-item.g1{ grid-column:span 2; }
+  }
+
+  /* TESTIMONIAL */
+  .testimonial{ background:var(--dark); padding:160px 0; text-align:center; }
+  .testimonial blockquote{
+    font-family:'Fraunces', serif; font-style:italic; font-size:clamp(1.5rem,3vw,2.4rem);
+    color:var(--cream); max-width:820px; margin:0 auto 34px; line-height:1.45; opacity:0; transform:translateY(20px);
+  }
+  .testimonial cite{ font-style:normal; font-size:0.85rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold-soft); }
+
+  /* CONTACT */
+  .contact{ background:var(--bg-warm); }
+  .contact-grid{ display:grid; grid-template-columns:1fr 1fr; gap:80px; }
+  .contact-info h2{ font-size:clamp(2rem,3.6vw,3rem); margin-bottom:24px; max-width:11ch; }
+  .contact-info h2 em{ font-style:italic; color:var(--gold); }
+  .contact-info p{ color:var(--text-soft); line-height:1.8; max-width:440px; margin-bottom:36px; }
+  .contact-detail{ display:flex; gap:16px; margin-bottom:22px; align-items:flex-start; }
+  .contact-detail strong{ display:block; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:4px; }
+  .contact-detail span{ color:var(--text); font-size:0.98rem; }
+  .field{ position:relative; margin-bottom:28px; }
+  .field input, .field textarea{
+    width:100%; background:transparent; border:none; border-bottom:1px solid rgba(0,0,0,0.2);
+    padding:12px 0; font-family:'Inter',sans-serif; font-size:1rem; color:var(--text); outline:none;
+  }
+  .field textarea{ resize:none; height:70px; }
+  .field label{
+    position:absolute; left:0; top:12px; font-size:1rem; color:var(--text-soft); pointer-events:none;
+    transition:all .3s ease;
+  }
+  .field input:focus ~ label, .field input:not(:placeholder-shown) ~ label,
+  .field textarea:focus ~ label, .field textarea:not(:placeholder-shown) ~ label{
+    top:-14px; font-size:0.7rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--gold);
+  }
+  .field input:focus, .field textarea:focus{ border-color:var(--gold); }
+  .btn-submit{
+    background:var(--dark); color:var(--cream); padding:17px 38px; font-size:0.8rem; letter-spacing:0.08em;
+    text-transform:uppercase; border:none; cursor:pointer; position:relative; overflow:hidden;
+  }
+  .btn-submit:hover{ background:var(--gold); }
+
+  /* FOOTER */
+  footer{ background:var(--dark); color:rgba(249,246,239,0.7); padding:70px 0 30px; }
+  .footer-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; padding-bottom:60px; border-bottom:1px solid rgba(249,246,239,0.1); }
+  .footer-logo{ font-family:'Fraunces', serif; font-size:1.4rem; color:var(--cream); margin-bottom:18px; }
+  .footer-logo b{ color:var(--gold); font-weight:500; }
+  .footer-grid p{ font-size:0.9rem; line-height:1.7; max-width:280px; }
+  .footer-col h5{ color:var(--cream); font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:20px; }
+  .footer-col a{ display:block; font-size:0.9rem; margin-bottom:12px; color:rgba(249,246,239,0.65); transition:color .3s ease; }
+  .footer-col a:hover{ color:var(--gold-soft); }
+  .footer-bottom{ display:flex; justify-content:space-between; padding-top:28px; font-size:0.78rem; color:rgba(249,246,239,0.45); flex-wrap:wrap; gap:10px; }
+  @media (max-width:900px){ .footer-grid{ grid-template-columns:1fr 1fr; } }
+
+  @media (max-width:900px){
+    .about-grid, .contact-grid{ grid-template-columns:1fr; }
+    .about-list{ grid-template-columns:1fr; }
+    .gallery-grid{ grid-auto-rows:140px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor"></div>
+<div class="cursor ring"></div>
+
+<div class="loader">
+  <div class="loader-mark">TTDI <span>ESTATES</span></div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  <div class="loader-pct">0%</div>
+</div>
+
+<nav>
+  <div class="logo">TTDI <b>Estates</b></div>
+  <ul class="nav-links">
+    <li><a href="#about" class="hover-target">About</a></li>
+    <li><a href="#properties" class="hover-target">Properties</a></li>
+    <li><a href="#amenities" class="hover-target">Lifestyle</a></li>
+    <li><a href="#gallery" class="hover-target">Gallery</a></li>
+    <li><a href="#contact" class="hover-target">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta hover-target">Book a Viewing</a>
+</nav>
+
+<header class="hero" id="home">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=80" alt="Premium residence in Taman Tun Dr Ismail">
+  </div>
+  <div class="hero-content">
+    <div class="eyebrow">Taman Tun Dr Ismail, Kuala Lumpur</div>
+    <h1 class="hero-title">
+      <div class="word"><span>Premium</span></div><br>
+      <div class="word"><span>living,</span></div>
+      <div class="word"><span><em>rooted</em></span></div>
+      <div class="word"><span>in</span></div>
+      <div class="word"><span>green.</span></div>
+    </h1>
+    <p class="hero-sub">A curated portfolio of TTDI's finest homes — where mature rain trees, quiet streets and architectural pedigree meet the pulse of Kuala Lumpur.</p>
+    <div class="hero-actions">
+      <a href="#properties" class="btn btn-solid hover-target"><span>View Properties</span></a>
+      <a href="#contact" class="btn btn-outline hover-target"><span>Book a Viewing</span></a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div><strong>18+</strong><span>Years in TTDI</span></div>
+    <div><strong>120+</strong><span>Homes Placed</span></div>
+    <div><strong>RM 2.8B</strong><span>Transacted</span></div>
+  </div>
+  <div class="hero-scroll"><span>Scroll</span><div class="line"></div></div>
+</header>
+
+<div class="marquee">
+  <div class="marquee-track">
+    <span><span>Bungalows</span><span>Semi-Ds</span><span>Link Houses</span><span>Luxury Condominiums</span><span>Renovated Heritage Homes</span></span>
+    <span><span>Bungalows</span><span>Semi-Ds</span><span>Link Houses</span><span>Luxury Condominiums</span><span>Renovated Heritage Homes</span></span>
+  </div>
+</div>
+
+<section class="about section-pad" id="about">
+  <div class="container about-grid">
+    <div class="about-media">
+      <div class="reveal-panel"></div>
+      <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80" alt="Modern TTDI bungalow exterior">
+      <div class="about-media-badge">
+        <strong>TTDI</strong>
+        <span>Kuala Lumpur's Green Enclave</span>
+      </div>
+    </div>
+    <div class="about-copy">
+      <div class="eyebrow">About TTDI Estates</div>
+      <h2 style="margin-top:22px;">We know every <em>street, tree</em> and title in TTDI.</h2>
+      <p>For almost two decades, TTDI Estates has represented buyers and sellers exclusively within Taman Tun Dr Ismail — one of Kuala Lumpur's most established and sought-after residential enclaves.</p>
+      <p>We don't do volume. We do precision: a small number of exceptional homes, presented properly, sold to the right people.</p>
+      <ul class="about-list">
+        <li>Private off-market listings</li>
+        <li>In-house legal &amp; loan advisory</li>
+        <li>Architectural photography</li>
+        <li>Renovation &amp; staging network</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stats-bg">
+    <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=2000&q=80" alt="Kuala Lumpur skyline">
+  </div>
+  <div class="container stats-grid">
+    <div class="stat"><div class="stat-number" data-count="18">0</div><div class="stat-label">Years in TTDI</div></div>
+    <div class="stat"><div class="stat-number" data-count="126">0</div><div class="stat-label">Homes Sold</div></div>
+    <div class="stat"><div class="stat-number" data-count="98" data-suffix="%">0</div><div class="stat-label">Asking Price Achieved</div></div>
+    <div class="stat"><div class="stat-number" data-count="2800" data-prefix="RM " data-suffix="M+">0</div><div class="stat-label">Total Transacted</div></div>
+  </div>
+</section>
+
+<section class="horizontal-section" id="properties">
+  <div class="h-intro container">
+    <div class="eyebrow">Featured Listings</div>
+    <h2 style="margin-top:20px;">Four homes, <em>each with its own story.</em></h2>
+  </div>
+  <div class="pin-wrap">
+    <div class="animation-wrap">
+
+      <div class="panel">
+        <div class="panel-bg"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80" alt="The Amara Residence living room"></div>
+        <div class="panel-content">
+          <div class="panel-index">01 / 04</div>
+          <div class="panel-loc">Jalan Awan Jawa, TTDI</div>
+          <h3>The Amara Residence</h3>
+          <p>A fully renovated 2-storey bungalow with double-volume living space, walnut joinery and a private koi garden.</p>
+          <div class="panel-specs">
+            <div><strong>6,200 sqft</strong>Land</div>
+            <div><strong>5</strong>Bedrooms</div>
+            <div><strong>6</strong>Bathrooms</div>
+          </div>
+          <div class="panel-price">RM 8,800,000</div>
+          <a href="#contact" class="btn btn-outline hover-target"><span>Enquire</span></a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-bg"><img src="https://images.unsplash.com/photo-1523217582562-09d0def993a6?auto=format&fit=crop&w=1600&q=80" alt="The Verdant Bungalow facade"></div>
+        <div class="panel-content">
+          <div class="panel-index">02 / 04</div>
+          <div class="panel-loc">Jalan Tun Mohd Fuad, TTDI</div>
+          <h3>The Verdant Bungalow</h3>
+          <p>Set behind mature rain trees, this corner bungalow pairs a tropical modernist facade with a resort-style pool deck.</p>
+          <div class="panel-specs">
+            <div><strong>7,500 sqft</strong>Land</div>
+            <div><strong>6</strong>Bedrooms</div>
+            <div><strong>7</strong>Bathrooms</div>
+          </div>
+          <div class="panel-price">RM 11,200,000</div>
+          <a href="#contact" class="btn btn-outline hover-target"><span>Enquire</span></a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-bg"><img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=80" alt="Skyline Penthouse pool deck"></div>
+        <div class="panel-content">
+          <div class="panel-index">03 / 04</div>
+          <div class="panel-loc">Kompleks Damansara, TTDI</div>
+          <h3>Skyline Penthouse</h3>
+          <p>A duplex penthouse with 270-degree KL skyline views, a private plunge pool and dedicated concierge lift access.</p>
+          <div class="panel-specs">
+            <div><strong>3,400 sqft</strong>Built-up</div>
+            <div><strong>4</strong>Bedrooms</div>
+            <div><strong>5</strong>Bathrooms</div>
+          </div>
+          <div class="panel-price">RM 6,450,000</div>
+          <a href="#contact" class="btn btn-outline hover-target"><span>Enquire</span></a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-bg"><img src="https://images.unsplash.com/photo-1600607687644-aac4c3eac7f4?auto=format&fit=crop&w=1600&q=80" alt="Sanctuary Villa bedroom"></div>
+        <div class="panel-content">
+          <div class="panel-index">04 / 04</div>
+          <div class="panel-loc">Jalan Datuk Sulaiman, TTDI</div>
+          <h3>Sanctuary Villa</h3>
+          <p>A quiet cul-de-sac villa reimagined by a local architecture studio, with a courtyard pool and home office wing.</p>
+          <div class="panel-specs">
+            <div><strong>5,800 sqft</strong>Land</div>
+            <div><strong>5</strong>Bedrooms</div>
+            <div><strong>6</strong>Bathrooms</div>
+          </div>
+          <div class="panel-price">RM 9,600,000</div>
+          <a href="#contact" class="btn btn-outline hover-target"><span>Enquire</span></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="amenities section-pad" id="amenities">
+  <div class="container">
+    <div class="tag-row">
+      <div>
+        <div class="eyebrow">The TTDI Lifestyle</div>
+        <h2 style="margin-top:20px; max-width:12ch;">Why buyers choose <em style="font-style:italic;color:var(--gold);">this enclave</em></h2>
+      </div>
+    </div>
+    <div class="amen-grid">
+      <div class="amen-card">
+        <svg class="amen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3c2 3 3 5.2 3 7.4A3 3 0 0 1 9 10.4C9 8.2 10 6 12 3z"/><path d="M12 22v-9M7 22h10"/></svg>
+        <h4>Mature Greenery</h4>
+        <p>Decades-old rain trees and low-density planning keep TTDI cooler, quieter and greener than most of the city.</p>
+      </div>
+      <div class="amen-card">
+        <svg class="amen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="18" height="13" rx="1"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
+        <h4>Guarded &amp; Gated Pockets</h4>
+        <p>Many streets run private security patrols and residents' associations, on top of city policing.</p>
+      </div>
+      <div class="amen-card">
+        <svg class="amen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <h4>15 Minutes to KLCC</h4>
+        <p>Direct access via Damansara–Sprint Highway and the upcoming MRT line puts the city centre a short drive away.</p>
+      </div>
+      <div class="amen-card">
+        <svg class="amen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 19h16M6 19V9l6-5 6 5v10"/></svg>
+        <h4>Top School Belt</h4>
+        <p>Home to SK Taman Tun Dr Ismail, SMK TTDI and a cluster of respected international schools nearby.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="gallery section-pad" id="gallery">
+  <div class="container">
+    <div class="tag-row">
+      <div>
+        <div class="eyebrow">Interiors &amp; Details</div>
+        <h2 style="margin-top:20px;">A closer <em style="font-style:italic;color:var(--gold);">look inside</em></h2>
+      </div>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-item g1"><img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80" alt="Living room interior"></div>
+      <div class="gallery-item"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=700&q=80" alt="Kitchen"></div>
+      <div class="gallery-item g6"><img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=700&q=80" alt="Tropical garden greenery"></div>
+      <div class="gallery-item"><img src="https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=700&q=80" alt="Dining room"></div>
+      <div class="gallery-item g4"><img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1000&q=80" alt="House exterior at night"></div>
+      <div class="gallery-item"><img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=700&q=80" alt="Living space"></div>
+      <div class="gallery-item"><img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=700&q=80" alt="Bathroom"></div>
+    </div>
+  </div>
+</section>
+
+<section class="testimonial">
+  <div class="container">
+    <blockquote>“They found us a home in TTDI before it ever hit the open market — and handled every piece of the paperwork end to end. Impeccable, quiet, and fast.”</blockquote>
+    <cite>— Wei Ling &amp; Family, Jalan Aminuddin Baki</cite>
+  </div>
+</section>
+
+<section class="contact section-pad" id="contact">
+  <div class="container contact-grid">
+    <div class="contact-info">
+      <div class="eyebrow">Get in Touch</div>
+      <h2 style="margin-top:22px;">Let's find your <em>TTDI address.</em></h2>
+      <p>Tell us your budget, must-haves and timeline. We'll come back with a shortlist — including homes not yet publicly listed.</p>
+      <div class="contact-detail"><strong>Office</strong><span>Level 2, Wisma TTDI, Jalan Wan Kadir, 60000 Kuala Lumpur</span></div>
+      <div class="contact-detail"><strong>Phone / WhatsApp</strong><span>+60 3-1234 5678</span></div>
+      <div class="contact-detail"><strong>Email</strong><span>hello@ttdiestates.com</span></div>
+      <div class="contact-detail"><strong>Hours</strong><span>Mon–Sat, 9am–6.30pm</span></div>
+    </div>
+    <form class="contact-form" onsubmit="handleContactSubmit(event)">
+      <div class="field">
+        <input type="text" placeholder=" " required>
+        <label>Full Name</label>
+      </div>
+      <div class="field">
+        <input type="tel" placeholder=" " required>
+        <label>Phone Number</label>
+      </div>
+      <div class="field">
+        <input type="email" placeholder=" " required>
+        <label>Email Address</label>
+      </div>
+      <div class="field">
+        <textarea placeholder=" "></textarea>
+        <label>What are you looking for?</label>
+      </div>
+      <button type="submit" class="btn-submit hover-target"><span>Send Enquiry</span></button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">TTDI <b>Estates</b></div>
+        <p>An independent real estate practice dedicated exclusively to Taman Tun Dr Ismail, Kuala Lumpur.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Explore</h5>
+        <a href="#about">About</a>
+        <a href="#properties">Properties</a>
+        <a href="#amenities">Lifestyle</a>
+        <a href="#gallery">Gallery</a>
+      </div>
+      <div class="footer-col">
+        <h5>Contact</h5>
+        <a href="mailto:hello@ttdiestates.com">hello@ttdiestates.com</a>
+        <a href="tel:+60312345678">+60 3-1234 5678</a>
+        <a href="#contact">Book a viewing</a>
+      </div>
+      <div class="footer-col">
+        <h5>Follow</h5>
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">LinkedIn</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 TTDI Estates. All rights reserved.</span>
+      <span>Photography for illustrative purposes.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- CURSOR ---------- */
+const cursorDot = document.querySelector('.cursor');
+const cursorRing = document.querySelector('.cursor.ring');
+const xTo = gsap.quickTo(cursorDot, "x", {duration:0.15, ease:"power3"});
+const yTo = gsap.quickTo(cursorDot, "y", {duration:0.15, ease:"power3"});
+const xToRing = gsap.quickTo(cursorRing, "x", {duration:0.4, ease:"power3"});
+const yToRing = gsap.quickTo(cursorRing, "y", {duration:0.4, ease:"power3"});
+window.addEventListener('mousemove', e=>{
+  xTo(e.clientX); yTo(e.clientY);
+  xToRing(e.clientX); yToRing(e.clientY);
+});
+document.querySelectorAll('.hover-target, a, button').forEach(el=>{
+  el.addEventListener('mouseenter', ()=> cursorRing.classList.add('grow'));
+  el.addEventListener('mouseleave', ()=> cursorRing.classList.remove('grow'));
+});
+
+/* ---------- MAGNETIC BUTTONS ---------- */
+document.querySelectorAll('.btn').forEach(btn=>{
+  btn.addEventListener('mousemove', e=>{
+    const r = btn.getBoundingClientRect();
+    const relX = e.clientX - r.left - r.width/2;
+    const relY = e.clientY - r.top - r.height/2;
+    gsap.to(btn, {x: relX*0.25, y: relY*0.5, duration:0.3, ease:"power2.out"});
+  });
+  btn.addEventListener('mouseleave', ()=> gsap.to(btn, {x:0, y:0, duration:0.4, ease:"elastic.out(1,0.4)"}));
+});
+
+/* ---------- LOADER ---------- */
+const loaderFill = document.querySelector('.loader-bar-fill');
+const loaderPct = document.querySelector('.loader-pct');
+const counter = {v:0};
+const loaderTl = gsap.timeline({
+  onComplete: () => {
+    gsap.to('.loader', {yPercent:-100, duration:0.9, ease:"power4.inOut", onComplete: ()=>{
+      document.querySelector('.loader').style.display='none';
+      playHeroIntro();
+    }});
+  }
+});
+loaderTl.to(counter, {
+  v:100, duration:1.6, ease:"power2.inOut",
+  onUpdate: ()=>{
+    const val = Math.floor(counter.v);
+    loaderFill.style.width = val + '%';
+    loaderPct.textContent = val + '%';
+  }
+});
+
+function playHeroIntro(){
+  const tl = gsap.timeline({defaults:{ease:"power4.out"}});
+  tl.to('.hero-title .word span', {y:'0%', duration:1.1, stagger:0.08})
+    .to('.hero-content .eyebrow', {opacity:1, duration:0.8}, 0.2)
+    .to('.hero-sub', {opacity:1, y:0, duration:0.9}, "-=0.7")
+    .to('.hero-actions', {opacity:1, y:0, duration:0.9}, "-=0.7")
+    .to('.hero-stats', {opacity:1, duration:0.9}, "-=0.6")
+    .to('.hero-scroll', {opacity:1, duration:0.9}, "-=0.6");
+  gsap.to('.hero-bg img', {scale:1, duration:5, ease:"power1.out"});
+}
+
+/* ---------- NAV SCROLL STATE ---------- */
+ScrollTrigger.create({
+  start: 60, end: 99999,
+  onUpdate: self => document.querySelector('nav').classList.toggle('scrolled', self.scroll() > 60)
+});
+
+/* ---------- MARQUEE ---------- */
+gsap.to('.marquee-track', {xPercent:-50, duration:22, ease:"none", repeat:-1});
+
+/* ---------- ABOUT REVEAL ---------- */
+gsap.to('.reveal-panel', {
+  scaleX:0, transformOrigin:"right", duration:1.3, ease:"power4.inOut",
+  scrollTrigger:{ trigger:'.about-media', start:"top 75%" }
+});
+gsap.to('.about-media img', {
+  scale:1, duration:1.6, ease:"power3.out",
+  scrollTrigger:{ trigger:'.about-media', start:"top 75%" }
+});
+gsap.from('.about-copy > *', {
+  y:30, opacity:0, duration:0.9, stagger:0.12, ease:"power3.out",
+  scrollTrigger:{ trigger:'.about-copy', start:"top 80%" }
+});
+
+/* ---------- STATS COUNTERS ---------- */
+document.querySelectorAll('.stat-number').forEach(el=>{
+  const end = +el.dataset.count;
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  const obj = {v:0};
+  ScrollTrigger.create({
+    trigger: el, start:"top 90%", once:true,
+    onEnter: ()=> gsap.to(obj, {
+      v:end, duration:2, ease:"power2.out",
+      onUpdate: ()=> el.textContent = prefix + Math.floor(obj.v).toLocaleString() + suffix
+    })
+  });
+});
+gsap.to('.stats-bg', {
+  yPercent:15, ease:"none",
+  scrollTrigger:{ trigger:'.stats', start:"top bottom", end:"bottom top", scrub:true }
+});
+
+/* ---------- HORIZONTAL PROPERTY SCROLL ---------- */
+ScrollTrigger.matchMedia({
+  "(min-width: 701px)": function(){
+    const wrap = document.querySelector('.animation-wrap');
+    gsap.to(wrap, {
+      x: () => -(wrap.scrollWidth - window.innerWidth) + "px",
+      ease:"none",
+      scrollTrigger:{
+        trigger:'.pin-wrap', start:"top top",
+        end: () => "+=" + (wrap.scrollWidth - window.innerWidth),
+        scrub:1, pin:true, invalidateOnRefresh:true, anticipatePin:1
+      }
+    });
+  },
+  "(max-width: 700px)": function(){
+    document.querySelector('.animation-wrap').style.display='block';
+    document.querySelectorAll('.panel').forEach(p=>{ p.style.width='100%'; p.style.height='100vh'; });
+  }
+});
+
+/* ---------- AMENITIES / GALLERY STAGGER ---------- */
+ScrollTrigger.batch('.amen-card', {
+  start:"top 88%",
+  onEnter: batch => gsap.to(batch, {opacity:1, y:0, duration:0.8, stagger:0.12, ease:"power3.out"})
+});
+ScrollTrigger.batch('.gallery-item', {
+  start:"top 92%",
+  onEnter: batch => gsap.to(batch, {opacity:1, y:0, duration:0.9, stagger:0.1, ease:"power3.out"})
+});
+
+/* ---------- TESTIMONIAL ---------- */
+gsap.to('.testimonial blockquote', {
+  opacity:1, y:0, duration:1.2, ease:"power3.out",
+  scrollTrigger:{ trigger:'.testimonial', start:"top 70%" }
+});
+
+/* ---------- PROPERTY PANEL CONTENT REVEAL ---------- */
+gsap.set('.panel-content > *', {opacity:0, y:24});
+gsap.to('.panel-content > *', {opacity:1, y:0, duration:1, stagger:0.08, ease:"power3.out", delay:0.4});
+
+function handleContactSubmit(e){
+  e.preventDefault();
+  const btn = e.target.querySelector('.btn-submit');
+  btn.innerHTML = '<span>Thank you, we will be in touch</span>';
+  gsap.fromTo(btn, {scale:0.96}, {scale:1, duration:0.5, ease:"back.out(3)"});
+}
+
+window.addEventListener('load', ()=> ScrollTrigger.refresh());
+</script>
+
+</body>
+</html>

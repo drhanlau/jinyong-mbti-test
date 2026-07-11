@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金庸江湖人格测试 —— 三选人物，测出你的MBTI</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&display=swap');
+
+  :root{
+    --paper:#f3ead9;
+    --paper-dark:#e8dcc2;
+    --ink:#2b2b28;
+    --ink-light:#5a5348;
+    --red:#8c2f26;
+    --red-bright:#b3382c;
+    --gold:#a8823a;
+    --card-bg:#fbf6ea;
+    --shadow: 0 6px 18px rgba(43,43,40,.18);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Noto Serif SC","STSong","SimSun",serif;
+    background:
+      radial-gradient(circle at 10% 10%, rgba(140,47,38,.05), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(168,130,58,.08), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  header{
+    text-align:center;
+    margin-bottom:28px;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--gold);
+  }
+  header .seal{
+    display:inline-block;
+    width:46px;height:46px;
+    line-height:46px;
+    background:var(--red);
+    color:#fff;
+    border-radius:6px;
+    font-size:20px;
+    font-weight:900;
+    margin-bottom:10px;
+    transform:rotate(-4deg);
+    box-shadow:var(--shadow);
+  }
+  header h1{
+    margin:6px 0 8px;
+    font-size:clamp(22px,4vw,32px);
+    letter-spacing:2px;
+    color:var(--ink);
+  }
+  header p{
+    margin:0;
+    color:var(--ink-light);
+    font-size:14px;
+    letter-spacing:1px;
+  }
+
+  .progress{
+    text-align:center;
+    margin:18px 0 22px;
+    font-size:15px;
+    color:var(--red);
+    font-weight:600;
+  }
+  .progress span{font-size:20px;}
+
+  #screen-select .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+    gap:14px;
+  }
+  .char-card{
+    position:relative;
+    background:var(--card-bg);
+    border:1px solid var(--paper-dark);
+    border-radius:10px;
+    padding:14px 12px 12px;
+    cursor:pointer;
+    text-align:center;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    box-shadow:0 2px 6px rgba(43,43,40,.08);
+    user-select:none;
+  }
+  .char-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+  .char-card.selected{
+    border-color:var(--red);
+    background:linear-gradient(180deg,#fbf1e4,#f6e3cf);
+    box-shadow:0 0 0 2px var(--red-bright) inset, var(--shadow);
+  }
+  .char-card .mark{
+    position:absolute; top:6px; right:8px;
+    color:var(--red-bright); font-weight:900; font-size:16px;
+    opacity:0; transform:scale(.5);
+    transition:all .15s ease;
+  }
+  .char-card.selected .mark{opacity:1; transform:scale(1);}
+  .char-card .name{
+    font-size:17px; font-weight:700; margin-bottom:6px; letter-spacing:1px;
+  }
+  .char-card .blurb{
+    font-size:12px; color:var(--ink-light); line-height:1.5;
+  }
+
+  .cta-row{
+    text-align:center;
+    margin-top:28px;
+  }
+  button.primary{
+    background:var(--red);
+    color:#fff;
+    border:none;
+    padding:13px 38px;
+    font-size:16px;
+    font-family:inherit;
+    letter-spacing:3px;
+    border-radius:30px;
+    cursor:pointer;
+    box-shadow:var(--shadow);
+    transition:background .15s ease, transform .15s ease, opacity .2s ease;
+  }
+  button.primary:disabled{
+    background:#c9bda3;
+    cursor:not-allowed;
+    box-shadow:none;
+  }
+  button.primary:not(:disabled):hover{background:var(--red-bright); transform:translateY(-1px);}
+
+  button.ghost{
+    background:transparent;
+    border:1px solid var(--gold);
+    color:var(--ink);
+    padding:10px 26px;
+    font-size:14px;
+    font-family:inherit;
+    letter-spacing:2px;
+    border-radius:24px;
+    cursor:pointer;
+    margin-top:14px;
+  }
+  button.ghost:hover{background:rgba(168,130,58,.1);}
+
+  #screen-result{display:none;}
+  .result-card{
+    background:var(--card-bg);
+    border:1px solid var(--paper-dark);
+    border-radius:16px;
+    padding:30px 26px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .result-card::before{
+    content:"";
+    position:absolute;
+    top:-40px;right:-40px;
+    width:140px;height:140px;
+    background:radial-gradient(circle,rgba(140,47,38,.08),transparent 70%);
+  }
+  .result-picked{
+    font-size:13px;
+    color:var(--ink-light);
+    margin-bottom:6px;
+  }
+  .result-picked b{color:var(--red);}
+  .mbti-type{
+    font-size:clamp(38px,7vw,54px);
+    font-weight:900;
+    color:var(--red);
+    letter-spacing:4px;
+    line-height:1;
+    margin:6px 0 2px;
+  }
+  .mbti-nickname{
+    font-size:20px;
+    font-weight:700;
+    margin-bottom:16px;
+    color:var(--ink);
+  }
+  .mbti-desc{
+    font-size:15px;
+    line-height:1.9;
+    color:var(--ink);
+    margin-bottom:20px;
+    border-left:3px solid var(--gold);
+    padding-left:14px;
+  }
+  .section-title{
+    font-size:17px;
+    font-weight:700;
+    color:var(--red);
+    margin:22px 0 10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .section-title::before{
+    content:"";
+    width:6px;height:6px;
+    background:var(--red);
+    border-radius:50%;
+    display:inline-block;
+  }
+  .jobs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .jobs span{
+    background:var(--paper-dark);
+    color:var(--ink);
+    padding:7px 14px;
+    border-radius:20px;
+    font-size:13.5px;
+    letter-spacing:1px;
+  }
+  .reason{
+    font-size:14.5px;
+    line-height:1.9;
+    color:var(--ink-light);
+  }
+  .axis-breakdown{
+    margin-top:24px;
+    font-size:13px;
+    color:var(--ink-light);
+    line-height:1.8;
+  }
+  .axis-breakdown div{margin-bottom:2px;}
+  footer{
+    text-align:center;
+    margin-top:36px;
+    font-size:12px;
+    color:var(--ink-light);
+    opacity:.8;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="seal">俠</div>
+    <h1>金庸江湖人格测试</h1>
+    <p>从下方人物中选出你最有共鸣的 <b>3位</b>，测出你的 MBTI 与适合职业</p>
+  </header>
+
+  <div id="screen-select">
+    <div class="progress">已选 <span id="count">0</span> / 3</div>
+    <div class="grid" id="grid"></div>
+    <div class="cta-row">
+      <button class="primary" id="revealBtn" disabled>揭晓我的 MBTI</button>
+    </div>
+  </div>
+
+  <div id="screen-result">
+    <div class="result-card">
+      <div class="result-picked">你选择了：<b id="pickedNames"></b></div>
+      <div class="mbti-type" id="mbtiType"></div>
+      <div class="mbti-nickname" id="mbtiNickname"></div>
+      <div class="mbti-desc" id="mbtiDesc"></div>
+
+      <div class="section-title">适合的职业方向</div>
+      <div class="jobs" id="jobsList"></div>
+      <div class="reason" id="jobReason"></div>
+
+      <div class="axis-breakdown" id="axisBreakdown"></div>
+    </div>
+    <div class="cta-row">
+      <button class="ghost" id="resetBtn">重新选择 ↺</button>
+    </div>
+  </div>
+
+  <footer>灵感来自金庸武侠世界 · MBTI结果仅供娱乐参考，不构成职业或心理测评结论</footer>
+</div>
+
+<script>
+// ---------- 人物数据：24位金庸人物 + 四维倾向 ----------
+// mbti: [E/I, S/N, T/F, J/P]
+const CHARACTERS = [
+  { name:"郭靖",   blurb:"忠厚老实，重情重义，行事踏实肯干", mbti:["I","S","F","J"] },
+  { name:"黄蓉",   blurb:"聪明机智，鬼灵精怪，擅长辩论算计", mbti:["E","N","T","P"] },
+  { name:"杨过",   blurb:"特立独行，敢爱敢恨，追求真情实感", mbti:["E","N","F","P"] },
+  { name:"小龙女", blurb:"清冷脱俗，不问世事，内心纯净坚定", mbti:["I","N","F","P"] },
+  { name:"令狐冲", blurb:"洒脱不羁，及时行乐，最重朋友情义", mbti:["E","S","F","P"] },
+  { name:"任盈盈", blurb:"深沉内敛，善解人意，看透人心冷暖", mbti:["I","N","F","J"] },
+  { name:"韦小宝", blurb:"机灵圆滑，见风使舵，八面玲珑善应变", mbti:["E","S","T","P"] },
+  { name:"乔峰",   blurb:"顶天立地，重信重义，行事雷厉风行", mbti:["E","S","T","J"] },
+  { name:"段誉",   blurb:"痴情浪漫，博学多才，随遇而安不强求", mbti:["E","N","F","P"] },
+  { name:"虚竹",   blurb:"憨厚善良，逆来顺受，重情重义不争不抢", mbti:["I","S","F","J"] },
+  { name:"王语嫣", blurb:"博览群书，冷静客观，专注钻研一件事", mbti:["I","N","T","P"] },
+  { name:"张无忌", blurb:"心地善良，优柔寡断，随和包容不喜争斗", mbti:["I","S","F","P"] },
+  { name:"赵敏",   blurb:"果敢强势，野心勃勃，敢作敢当不服输", mbti:["E","N","T","J"] },
+  { name:"周芷若", blurb:"表面循规蹈矩，内心城府极深，隐忍克制", mbti:["I","S","T","J"] },
+  { name:"灭绝师太", blurb:"严厉苛刻，规矩至上，眼里揉不得沙子", mbti:["E","S","T","J"] },
+  { name:"岳不群", blurb:"城府极深，善于伪装，凡事都有长远算计", mbti:["I","N","T","J"] },
+  { name:"东方不败", blurb:"极度自我，精于算计，为追求极致不惜代价", mbti:["I","N","T","J"] },
+  { name:"石破天", blurb:"憨直单纯，动手能力强，不喜权谋不爱算计", mbti:["I","S","T","P"] },
+  { name:"欧阳锋", blurb:"心狠手辣，只信实力，特立独行我行我素", mbti:["I","S","T","P"] },
+  { name:"阿朱",   blurb:"温柔体贴，善解人意，愿为他人默默付出", mbti:["E","N","F","J"] },
+  { name:"双儿",   blurb:"温顺体贴，任劳任怨，最重视和谐与陪伴", mbti:["E","S","F","J"] },
+  { name:"周伯通", blurb:"天真烂漫，贪玩好动，活在当下不受拘束", mbti:["E","S","F","P"] },
+  { name:"黄药师", blurb:"才华横溢，特立独行，蔑视世俗规矩礼法", mbti:["I","N","T","J"] },
+  { name:"郭襄",   blurb:"洒脱浪漫，仗剑天涯，一生追寻心中理想", mbti:["E","N","F","P"] },
+];
+
+// ---------- 16型 MBTI 昵称/描述/职业分析 ----------
+const MBTI_DATA = {
+  ISTJ:{ nickname:"「检查者」物流师", desc:"你严谨务实、责任心强，做事讲求条理与规则，一旦承诺就会坚持到底，是团队里最靠得住的人。",
+    jobs:["会计/审计","法律顾问","项目管理","公务员/行政","质量管理"],
+    reason:"ISFJ以外，你的优势在于秩序感与执行力——把复杂流程拆解成可靠的步骤，适合需要严谨规范、责任明确、按部就班推进的岗位。" },
+  ISFJ:{ nickname:"「守护者」提供者", desc:"你细心体贴、默默付出，重视和谐与承诺，习惯站在别人的角度考虑问题，是最值得信赖的照顾者。",
+    jobs:["护理/医护","行政/秘书","人力资源","教师","社会工作者"],
+    reason:"你在照顾他人需求、维护团队和谐、保证细节不出错方面天赋出众，适合长期稳定、以服务和支持他人为核心的工作。" },
+  INFJ:{ nickname:"「提倡者」洞察者", desc:"你内心深邃、富有洞察力，能敏锐察觉他人情绪，并始终坚持自己的理想与价值观，行事低调却影响深远。",
+    jobs:["心理咨询师","作家/编辑","教育顾问","人力资源发展","公益组织策划"],
+    reason:"你擅长理解人心、构建长远愿景，适合能将深刻洞察转化为对他人真实帮助的工作，尤其是一对一或小范围的深度影响力岗位。" },
+  INTJ:{ nickname:"「建筑师」智多星", desc:"你独立思考、擅长长远布局，习惯用系统化的方式拆解问题，对平庸和低效的容忍度很低，是天生的战略家。",
+    jobs:["战略规划/咨询","投资分析师","系统架构师","科研人员","创业者"],
+    reason:"你天生适合处理复杂系统与长期战略——独立思考、不受他人左右，能在别人还没看清全局时就已经想好三步之后的棋。" },
+  ISTP:{ nickname:"「鉴赏家」巧匠", desc:"你冷静务实、动手能力强，喜欢在实际操作中解决问题，不爱空谈理论，遇到危机反而更加沉着。",
+    jobs:["工程师","机械/技术维修","外科医生","飞行员","危机处理/应急专家"],
+    reason:"你擅长在压力下快速判断、动手解决实际问题，适合需要高度专业技能、结果导向、允许独立作业的技术型岗位。" },
+  ISFP:{ nickname:"「探险家」艺术家", desc:"你温和随性、审美独特，重视当下的真实感受，不喜欢被规则束缚，用行动而非言语表达自己的价值观。",
+    jobs:["设计师","艺术创作者","兽医","园艺/自然相关工作","自由职业者"],
+    reason:"你的敏锐审美与真实情感是最大资产，适合能自主发挥创造力、不被僵化流程限制、能亲手创造美好事物的工作。" },
+  INFP:{ nickname:"「调停者」哲学家", desc:"你理想主义、内心丰富，重视意义与真诚，比起外在成就，更在意事情是否符合自己的价值观。",
+    jobs:["作家","心理咨询师","编辑/内容创作","公益/社会工作","UX设计师"],
+    reason:"你擅长用文字或设计传递深层情感与理念，适合能将个人价值观转化为对他人有意义影响的创造性或助人类工作。" },
+  INTP:{ nickname:"「逻辑学家」学者", desc:"你逻辑缜密、求知欲强，喜欢钻研事物的底层原理，享受独立思考带来的智力满足感，不太在意外界评价。",
+    jobs:["科学研究员","软件架构师","数据分析师","大学教授","技术顾问"],
+    reason:"你天生擅长拆解复杂概念、构建理论框架，适合需要深度专注、持续钻研、追求逻辑严谨的研究或技术型岗位。" },
+  ESTP:{ nickname:"「企业家」挑战者", desc:"你反应敏捷、擅长随机应变，喜欢直接行动而非纸上谈兵，在充满变数的环境里反而如鱼得水。",
+    jobs:["销售/商务拓展","创业者","谈判专家","体育教练","公关/危机公关"],
+    reason:"你擅长临场判断、快速抓住机会，适合节奏快、需要即时决策、以结果和行动力论英雄的实战型岗位。" },
+  ESFP:{ nickname:"「表演者」娱乐家", desc:"你热情开朗、活在当下，天生的气氛担当，善于用真诚和感染力拉近与人的距离。",
+    jobs:["主持人/演艺","活动策划","导游","市场推广","销售"],
+    reason:"你的感染力和临场表现力是稀缺资源，适合需要面对面互动、营造氛围、快速建立信任的展示型工作。" },
+  ENFP:{ nickname:"「竞选者」公关家", desc:"你热情洋溢、想象力丰富，对世界充满好奇，擅长激发他人的热情，讨厌一成不变的生活。",
+    jobs:["创意总监","公关/品牌","心理咨询相关","创业者","记者/媒体人"],
+    reason:"你擅长把创意和人际热情结合起来，适合需要不断产生新点子、连接不同的人、并把想法变成现实的创造性岗位。" },
+  ENTP:{ nickname:"「辩论家」发明家", desc:"你思维敏捷、爱挑战常规，喜欢用犀利的逻辑打破陈旧观点，享受头脑风暴与激烈辩论的过程。",
+    jobs:["律师","创业者","战略顾问","产品经理","媒体/评论人"],
+    reason:"你擅长快速找到问题的漏洞并提出新方案，适合需要不断辩论、创新、挑战现状的高强度智力型岗位。" },
+  ESTJ:{ nickname:"「总经理」督导者", desc:"你雷厉风行、组织力强，习惯用明确的规则和流程管理团队，说到做到，是天生的执行型领导者。",
+    jobs:["企业管理者","项目总监","运营总监","军警/执法","法官/合规"],
+    reason:"你天生擅长制定标准、推动落地执行，适合需要建立秩序、明确责任、带领团队高效完成目标的管理型岗位。" },
+  ESFJ:{ nickname:"「执政官」照顾者", desc:"你热心周到、重视集体和谐，善于组织协调，总能记住身边人的需求，是团队里最暖心的粘合剂。",
+    jobs:["人力资源","活动/社群组织者","护理管理","客户关系经理","教师"],
+    reason:"你擅长维系人际网络、照顾团队氛围，适合需要频繁与人打交道、维护关系、组织协作的服务型岗位。" },
+  ENFJ:{ nickname:"「主人公」教育家", desc:"你有感召力、善于激励他人，天生的领导魅力让人愿意追随，总是把他人的成长放在心上。",
+    jobs:["培训讲师","人力资源总监","公关总监","教育工作者","公益组织领导者"],
+    reason:"你擅长激发他人潜能、凝聚团队向心力，适合需要通过影响和带领他人来实现共同目标的领导或育人型岗位。" },
+  ENTJ:{ nickname:"「指挥官」统帅", desc:"你目标明确、意志坚定，天生具备统筹全局的领导力，行事果断，习惯把想法迅速转化为行动方案。",
+    jobs:["企业高管/CEO","战略咨询顾问","投资银行家","律师","创业者"],
+    reason:"你擅长统筹资源、制定并推动大局战略，适合需要长远规划、强势决策、带领组织达成宏大目标的领导型岗位。" },
+};
+
+// ---------- 交互逻辑 ----------
+const selected = [];
+const grid = document.getElementById("grid");
+const countEl = document.getElementById("count");
+const revealBtn = document.getElementById("revealBtn");
+
+CHARACTERS.forEach((c, idx) => {
+  const card = document.createElement("div");
+  card.className = "char-card";
+  card.dataset.idx = idx;
+  card.innerHTML = `
+    <div class="mark">✓</div>
+    <div class="name">${c.name}</div>
+    <div class="blurb">${c.blurb}</div>
+  `;
+  card.addEventListener("click", () => toggleSelect(idx, card));
+  grid.appendChild(card);
+});
+
+function toggleSelect(idx, card){
+  const pos = selected.indexOf(idx);
+  if(pos > -1){
+    selected.splice(pos,1);
+    card.classList.remove("selected");
+  } else {
+    if(selected.length >= 3) return;
+    selected.push(idx);
+    card.classList.add("selected");
+  }
+  countEl.textContent = selected.length;
+  revealBtn.disabled = selected.length !== 3;
+}
+
+revealBtn.addEventListener("click", () => {
+  const picked = selected.map(i => CHARACTERS[i]);
+  const axisLabels = [["E","I"],["S","N"],["T","F"],["J","P"]];
+  const axisNames = ["精力来源","信息获取","决策方式","生活方式"];
+  let type = "";
+  let breakdown = [];
+
+  for(let a=0; a<4; a++){
+    const votes = {};
+    picked.forEach(p => { votes[p.mbti[a]] = (votes[p.mbti[a]]||0)+1; });
+    const winner = Object.keys(votes).sort((x,y)=>votes[y]-votes[x])[0];
+    type += winner;
+    const [optA, optB] = axisLabels[a];
+    breakdown.push(`${axisNames[a]}：${optA} ${votes[optA]||0} 票 　${optB} ${votes[optB]||0} 票 　→ <b>${winner}</b>`);
+  }
+
+  const data = MBTI_DATA[type];
+  document.getElementById("pickedNames").textContent = picked.map(p=>p.name).join("、");
+  document.getElementById("mbtiType").textContent = type;
+  document.getElementById("mbtiNickname").textContent = data.nickname;
+  document.getElementById("mbtiDesc").textContent = data.desc;
+  document.getElementById("jobsList").innerHTML = data.jobs.map(j=>`<span>${j}</span>`).join("");
+  document.getElementById("jobReason").textContent = data.reason;
+  document.getElementById("axisBreakdown").innerHTML = breakdown.map(b=>`<div>${b}</div>`).join("");
+
+  document.getElementById("screen-select").style.display = "none";
+  document.getElementById("screen-result").style.display = "block";
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  selected.length = 0;
+  document.querySelectorAll(".char-card").forEach(c=>c.classList.remove("selected"));
+  countEl.textContent = "0";
+  revealBtn.disabled = true;
+  document.getElementById("screen-result").style.display = "none";
+  document.getElementById("screen-select").style.display = "block";
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+</script>
+</body>
+</html>
